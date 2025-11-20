@@ -1,0 +1,331 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:vm="using:Lumera.ViewModels"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        mc:Ignorable="d" d:DesignWidth="1100" d:DesignHeight="800"
+        x:Class="Lumera.Views.MainWindow"
+        x:DataType="vm:MainWindowViewModel"
+        Icon="/Assets/avalonia-logo.ico"
+        Title="Lumera - AI Weather and Outfit Assistant"
+        Width="1100" Height="800"
+        MinWidth="900" MinHeight="600"
+        Background="#FAFAFA"
+        FontFamily="Inter">
+
+    <Design.DataContext>
+        <vm:MainWindowViewModel/>
+    </Design.DataContext>
+
+    <ScrollViewer VerticalScrollBarVisibility="Auto">
+        <StackPanel Margin="40,30" Spacing="30" MaxWidth="1020">
+
+            <StackPanel Spacing="8">
+                <TextBlock Text="Lumera"
+                           FontSize="32"
+                           FontWeight="Bold"
+                           Foreground="#1F2937"/>
+                <TextBlock Text="AI-powered weather insights and outfit recommendations"
+                           FontSize="14"
+                           Foreground="#6B7280"/>
+            </StackPanel>
+
+            <Border Background="White"
+                    CornerRadius="16"
+                    Padding="24"
+                    BoxShadow="0 1 3 0 #10000000">
+                <StackPanel Spacing="16">
+                    <TextBlock Text="Search Location"
+                               FontSize="16"
+                               FontWeight="SemiBold"
+                               Foreground="#1F2937"/>
+
+                    <Grid ColumnDefinitions="*,Auto">
+                        <TextBox Grid.Column="0"
+                                 Text="{Binding CityName}"
+                                 Watermark="Enter city name (e.g., London, Paris, Tokyo)"
+                                 FontSize="14"
+                                 Padding="14"
+                                 CornerRadius="10"
+                                 BorderThickness="1"
+                                 BorderBrush="#E5E7EB">
+                            <TextBox.KeyBindings>
+                                <KeyBinding Gesture="Enter" Command="{Binding SearchWeatherCommand}" />
+                            </TextBox.KeyBindings>
+                        </TextBox>
+
+                        <Button Grid.Column="1"
+                                Margin="12,0,0,0"
+                                Content="Search"
+                                Command="{Binding SearchWeatherCommand}"
+                                Background="#3B82F6"
+                                Foreground="White"
+                                Padding="24,0"
+                                CornerRadius="10"
+                                FontSize="14"
+                                FontWeight="SemiBold"
+                                BorderThickness="0"
+                                Cursor="Hand"/>
+                    </Grid>
+
+                    <Border Background="#EFF6FF"
+                            Padding="12"
+                            CornerRadius="8"
+                            IsVisible="{Binding StatusMessage, Converter={x:Static StringConverters.IsNotNullOrEmpty}}">
+                        <TextBlock Text="{Binding StatusMessage}"
+                                   Foreground="#3B82F6"
+                                   FontSize="13"
+                                   TextWrapping="Wrap"/>
+                    </Border>
+                </StackPanel>
+            </Border>
+
+            <Border Background="White"
+                    CornerRadius="16"
+                    Padding="32"
+                    BoxShadow="0 4 6 -1 #10000000"
+                    IsVisible="{Binding HasWeatherData}">
+                <Grid RowDefinitions="Auto,*" ColumnDefinitions="*,Auto">
+
+                    <TextBlock Grid.Row="0" Grid.Column="0"
+                               Text="{Binding CurrentWeather.CityName, StringFormat='Current Weather in {0}'}"
+                               FontSize="20"
+                               FontWeight="SemiBold"
+                               Foreground="#1F2937"
+                               Margin="0,0,0,24"/>
+
+                    <Button Grid.Row="0" Grid.Column="1"
+                            Content="↻ Refresh"
+                            Command="{Binding RefreshCommand}"
+                            Background="#F3F4F6"
+                            Foreground="#374151"
+                            Padding="16,8"
+                            CornerRadius="8"
+                            BorderThickness="0"
+                            Cursor="Hand"/>
+
+                    <Grid Grid.Row="1" Grid.Column="0" Grid.ColumnSpan="2"
+                          ColumnDefinitions="Auto,*,Auto">
+
+                        <StackPanel Grid.Column="0" Spacing="8">
+                            <TextBlock Text="{Binding CurrentWeather.Temperature}"
+                                       FontSize="64"
+                                       FontWeight="Bold"
+                                       Foreground="#1F2937"/>
+                            <TextBlock Text="{Binding CurrentWeather.Description}"
+                                       FontSize="18"
+                                       Foreground="#6B7280"/>
+                            <TextBlock Text="{Binding CurrentWeather.FeelsLike, StringFormat='Feels like {0}'}"
+                                       FontSize="14"
+                                       Foreground="#9CA3AF"/>
+                        </StackPanel>
+
+                        <StackPanel Grid.Column="1"
+                                    VerticalAlignment="Center"
+                                    HorizontalAlignment="Center"
+                                    Spacing="16">
+                            <StackPanel Spacing="8">
+                                <TextBlock Text="Humidity"
+                                           FontSize="12"
+                                           Foreground="#9CA3AF"/>
+                                <TextBlock Text="{Binding CurrentWeather.Humidity}"
+                                           FontSize="18"
+                                           FontWeight="SemiBold"
+                                           Foreground="#374151"/>
+                            </StackPanel>
+                            <StackPanel Spacing="8">
+                                <TextBlock Text="Wind Speed"
+                                           FontSize="12"
+                                           Foreground="#9CA3AF"/>
+                                <TextBlock Text="{Binding CurrentWeather.WindSpeed}"
+                                           FontSize="18"
+                                           FontWeight="SemiBold"
+                                           Foreground="#374151"/>
+                            </StackPanel>
+                        </StackPanel>
+
+                        <Border Grid.Column="2"
+                                Width="120"
+                                Height="120"
+                                CornerRadius="60"
+                                Background="#F3F4F6">
+                            <TextBlock Text="☁️"
+                                       FontSize="64"
+                                       HorizontalAlignment="Center"
+                                       VerticalAlignment="Center"/>
+                        </Border>
+                    </Grid>
+                </Grid>
+            </Border>
+
+            <StackPanel Spacing="16" IsVisible="{Binding HasForecastData}">
+                <TextBlock Text="5-Day Forecast"
+                           FontSize="20"
+                           FontWeight="SemiBold"
+                           Foreground="#1F2937"/>
+                <ScrollViewer HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Disabled">
+                    <ItemsControl ItemsSource="{Binding DailyForecasts}">
+                        <ItemsControl.ItemsPanel>
+                            <ItemsPanelTemplate>
+                                <StackPanel Orientation="Horizontal" Spacing="12"/>
+                            </ItemsPanelTemplate>
+                        </ItemsControl.ItemsPanel>
+
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <Border Background="White"
+                                        CornerRadius="12"
+                                        Padding="20"
+                                        Width="180"
+                                        BoxShadow="0 1 3 0 #10000000">
+                                    <StackPanel Spacing="12" HorizontalAlignment="Center">
+                                        <TextBlock Text="{Binding DayName}"
+                                                FontSize="14"
+                                                FontWeight="SemiBold"
+                                                Foreground="#374151"
+                                                HorizontalAlignment="Center"/>
+                                        <TextBlock Text="{Binding ShortDate}"
+                                                FontSize="12"
+                                                Foreground="#9CA3AF"
+                                                HorizontalAlignment="Center"/>
+                                        <TextBlock Text="⛅"
+                                                FontSize="36"
+                                                HorizontalAlignment="Center"/>
+                                        <TextBlock Text="{Binding TemperatureRange}"
+                                                FontSize="16"
+                                                FontWeight="SemiBold"
+                                                Foreground="#1F2937"
+                                                HorizontalAlignment="Center"/>
+                                        <TextBlock Text="{Binding Description}"
+                                                FontSize="11"
+                                                Foreground="#6B7280"
+                                                TextAlignment="Center"
+                                                TextWrapping="Wrap"
+                                                MaxWidth="140"/>
+                                    </StackPanel>
+                                </Border>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </ScrollViewer>
+
+
+                <Border Background="White"
+                        CornerRadius="12"
+                        Padding="40"
+                        BoxShadow="0 1 3 0 #10000000"
+                        IsVisible="{Binding IsLoadingForecast}">
+                    <StackPanel Spacing="12" HorizontalAlignment="Center">
+                        <TextBlock Text="⏳" FontSize="32" HorizontalAlignment="Center"/>
+                        <TextBlock Text="Loading forecast..."
+                                   FontSize="14"
+                                   Foreground="#6B7280"
+                                   HorizontalAlignment="Center"/>
+                    </StackPanel>
+                </Border>
+            </StackPanel>
+
+            <StackPanel Spacing="16" IsVisible="{Binding HasOutfitData}">
+                <TextBlock Text="AI Outfit Recommendations"
+                           FontSize="20"
+                           FontWeight="SemiBold"
+                           Foreground="#1F2937"/>
+
+                <Grid ColumnDefinitions="*,*" ColumnSpacing="20">
+                    <Border Grid.Column="0"
+                            Background="White"
+                            CornerRadius="12"
+                            Padding="24"
+                            BoxShadow="0 1 3 0 #10000000">
+                        <StackPanel Spacing="16">
+                            <StackPanel Orientation="Horizontal" Spacing="8">
+                                <TextBlock Text="Outfit Advice"
+                                           FontSize="16"
+                                           FontWeight="SemiBold"
+                                           Foreground="#374151"/>
+                            </StackPanel>
+                            <TextBlock Text="{Binding OutfitAdvice}"
+                                       FontSize="14"
+                                       Foreground="#6B7280"
+                                       TextWrapping="Wrap"
+                                       LineHeight="24"/>
+
+                        </StackPanel>
+                    </Border>
+
+                    <Border Grid.Column="1"
+                            Background="White"
+                            CornerRadius="12"
+                            Padding="24"
+                            BoxShadow="0 1 3 0 #10000000">
+                        <StackPanel Spacing="16">
+                            <StackPanel Orientation="Horizontal" Spacing="8">
+                                <TextBlock Text="Visualisation"
+                                           FontSize="16"
+                                           FontWeight="SemiBold"
+                                           Foreground="#374151"/>
+                            </StackPanel>
+
+                            <Border Background="#F9FAFB"
+                                    CornerRadius="8"
+                                    Height="300"
+                                    IsVisible="{Binding OutfitImage, Converter={x:Static ObjectConverters.IsNotNull}}">
+                                <Image Source="{Binding OutfitImage}"
+                                       Stretch="Uniform"/>
+                            </Border>
+
+                            <Border Background="#F9FAFB"
+                                    CornerRadius="8"
+                                    Height="300"
+                                    IsVisible="{Binding OutfitImage, Converter={x:Static ObjectConverters.IsNull}}">
+                                <StackPanel VerticalAlignment="Center" Spacing="12">
+
+                                    <TextBlock Text="Image generation in progress..."
+                                               FontSize="13"
+                                               Foreground="#9CA3AF"
+                                               HorizontalAlignment="Center"
+                                               IsVisible="{Binding IsLoadingOutfit}"/>
+                                    <TextBlock Text="Image not available"
+                                               FontSize="13"
+                                               Foreground="#9CA3AF"
+                                               HorizontalAlignment="Center"
+                                               IsVisible="{Binding !IsLoadingOutfit}"/>
+                                </StackPanel>
+                            </Border>
+
+                        </StackPanel>
+                    </Border>
+                </Grid>
+
+                <Border Background="White"
+                        CornerRadius="12"
+                        Padding="40"
+                        BoxShadow="0 1 3 0 #10000000"
+                        IsVisible="{Binding IsLoadingOutfit}">
+                    <StackPanel Spacing="12" HorizontalAlignment="Center">
+                        <TextBlock Text="AI is creating outfit recommendations..."
+                                   FontSize="14"
+                                   Foreground="#6B7280"
+                                   HorizontalAlignment="Center"/>
+                    </StackPanel>
+                </Border>
+            </StackPanel>
+
+            <Border Background="White"
+                    CornerRadius="16"
+                    Padding="60"
+                    BoxShadow="0 4 6 -1 #10000000"
+                    IsVisible="{Binding IsLoading}">
+                <StackPanel Spacing="16" HorizontalAlignment="Center">
+                    <TextBlock Text="⏳" FontSize="48" HorizontalAlignment="Center"/>
+                    <TextBlock Text="Fetching weather data..."
+                               FontSize="16"
+                               Foreground="#6B7280"
+                               HorizontalAlignment="Center"/>
+                </StackPanel>
+            </Border>
+
+        </StackPanel>
+    </ScrollViewer>
+
+</Window>
